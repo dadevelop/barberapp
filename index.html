@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>Tiquetera Barber</title>
+  <style>
+    :root {
+      --black: #080808;
+      --panel: #151515;
+      --gold: #d6ad55;
+      --white: #ffffff;
+      --gray: #a5a5a5;
+      --green: #39b56b;
+      --red: #d9534f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 25px 10px;
+    }
+
+    header h1 {
+      color: var(--gold);
+      font-size: 29px;
+      letter-spacing: 2px;
+    }
+
+    header p {
+      color: var(--gray);
+      margin-top: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .tab {
+      flex: 1;
+      background: #252525;
+      color: white;
+    }
+
+    .tab.active {
+      background: var(--gold);
+      color: black;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid #292929;
+      border-radius: 15px;
+      padding: 22px;
+      margin-bottom: 17px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .gold {
+      color: var(--gold);
+    }
+
+    .muted {
+      color: var(--gray);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .main-button {
+      width: 100%;
+      background: var(--gold);
+      color: #080808;
+      margin-top: 15px;
+    }
+
+    .secondary-button {
+      width: 100%;
+      background: #333;
+      color: white;
+      margin-top: 10px;
+    }
+
+    .ticket {
+      text-align: center;
+      padding: 25px 10px;
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+
+    .ticket-number {
+      font-size: 48px;
+      font-weight: bold;
+      color: var(--gold);
+      margin: 12px 0;
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1px solid #333;
+      font-size: 15px;
+    }
+
+    .stat:last-child {
+      border-bottom: none;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 20px;
+      background: #333;
+      color: var(--gold);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .queue-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #222;
+      color: white;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .success {
+      color: var(--green);
+    }
+
+    .danger {
+      color: var(--red);
+    }
+
+    footer {
+      text-align: center;
+      color: #777;
+      font-size: 12px;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>TIQUETERA BARBER</h1>
+    <p>Tu turno, sin esperar de más.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" id="clientTab" onclick="showView('client')">CLIENTE</button>
+    <button class="tab" id="barberTab" onclick="showView('barber')">BARBERO</button>
+  </div>
+
+  <section id="clientView">
+
+    <div class="panel">
+      <h2>Bienvenido</h2>
+      <p class="muted">
+        Obtén tu turno y consulta el avance de la fila desde tu celular.
+        No necesitas registrarte.
+      </p>
+
+      <button class="main-button" onclick="getTicket()">
+        OBTENER MI TURNO
+      </button>
+
+      <div id="ticketArea" class="hidden">
+        <div class="ticket">
+          <p class="muted">TU NÚMERO DE TURNO</p>
+          <div class="ticket-number" id="ticketNumber">B-001</div>
+          <span class="status" id="ticketStatus">Pendiente</span>
+        </div>
+
+        <div class="stat">
+          <span>Personas delante</span>
+          <strong id="peopleAhead">0</strong>
+        </div>
+
+        <div class="stat">
+          <span>Turno en atención</span>
+          <strong id="currentTicket">Ninguno</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Estado de la fila</h2>
+      <div class="stat">
+        <span>Turno actual</span>
+        <strong id="publicCurrent">Ninguno</strong>
+      </div>
+      <div class="stat">
+        <span>Personas esperando</span>
+        <strong id="waitingCount">0</strong>
+      </div>
+      <div id="publicQueue"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Apoya al barbero</h2>
+      <p class="muted">
+        Si deseas realizar un aporte voluntario, puedes hacerlo mediante Yappy.
+        La donación es opcional y no afecta tu turno.
+      </p>
+      <button class="secondary-button" onclick="alert('Próximamente agregaremos el número o QR de Yappy.')">
+        DONAR POR YAPPY
+      </button>
+    </div>
+
+  </section>
+
+  <section id="barberView" class="hidden">
+
+    <div class="panel" id="loginPanel">
+      <h2>Acceso del barbero</h2>
+      <p class="muted">Ingresa tu PIN para administrar la fila.</p>
+      <input type="password" id="pinInput" placeholder="PIN de acceso">
+      <button class="main-button" onclick="login()">INGRESAR</button>
+      <p class="muted" style="margin-top:10px">
+        PIN de demostración: 1234
+      </p>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+
+      <div class="panel">
+        <h2>Panel del barbero</h2>
+
+        <div class="stat">
+          <span>Turno en atención</span>
+          <strong class="gold" id="adminCurrent">Ninguno</strong>
+        </div>
+
+        <div class="stat">
+          <span>Turnos pendientes</span>
+          <strong id="adminWaiting">0</strong>
+        </div>
+
+        <div class="stat">
+          <span>Atendidos hoy</span>
+          <strong id="adminServed">0</strong>
+        </div>
+
+        <button class="main-button" onclick="callNext()">
+          LLAMAR SIGUIENTE
+        </button>
+
+        <button class="secondary-button" onclick="finishCurrent()">
+          FINALIZAR ATENCIÓN
+        </button>
+
+        <button class="secondary-button" onclick="skipCurrent()">
+          MARCAR COMO AUSENTE
+        </button>
+      </div>
+
+      <div class="panel">
+        <h2>Próximos turnos</h2>
+        <div id="adminQueue"></div>
+      </div>
+
+      <button class="secondary-button" onclick="logout()">CERRAR SESIÓN</button>
+      <button class="secondary-button" onclick="resetDay()">REINICIAR JORNADA</button>
+
+    </div>
+  </section>
+
+  <footer>
+    TIQUETERA BARBER · Sistema de turnos
+  </footer>
+
+</div>
+
+<script>
+  const STORAGE_KEY = "tiquetera_barber_demo";
+
+  let data = {
+    date: getPanamaDate(),
+    nextNumber: 1,
+    current: null,
+    tickets: [],
+    served: 0
+  };
+
+  let loggedIn = false;
+
+  function getPanamaDate() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Panama",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+  }
+
+  function loadData() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+      try {
+        data = JSON.parse(saved);
+      } catch (error) {
+        console.error("No se pudieron cargar los turnos.", error);
+      }
+    }
+
+    if (data.date !== getPanamaDate()) {
+      resetData();
+    }
+
+    saveData();
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function resetData() {
+    data = {
+      date: getPanamaDate(),
+      nextNumber: 1,
+      current: null,
+      tickets: [],
+      served: 0
+    };
+
+    localStorage.removeItem("myTicket");
+    saveData();
+    render();
+  }
+
+  function getTicket() {
+    const existingId = localStorage.getItem("myTicket");
+
+    if (existingId) {
+      const existing = data.tickets.find(t => t.id === existingId);
+
+      if (existing && existing.status !== "Finalizado" && existing.status !== "Ausente") {
+        document.getElementById("ticketArea").classList.remove("hidden");
+        render();
+        return;
+      }
+    }
+
+    const number = data.nextNumber++;
+    const ticket = {
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      number: "B-" + String(number).padStart(3, "0"),
+      status: "Pendiente"
+    };
+
+    data.tickets.push(ticket);
+    localStorage.setItem("myTicket", ticket.id);
+
+    saveData();
+    document.getElementById("ticketArea").classList.remove("hidden");
+    render();
+  }
+
+  function getMyTicket() {
+    const id = localStorage.getItem("myTicket");
+    return data.tickets.find(t => t.id === id);
+  }
+
+  function showView(view) {
+    document.getElementById("clientView").classList.toggle("hidden", view !== "client");
+    document.getElementById("barberView").classList.toggle("hidden", view !== "barber");
+
+    document.getElementById("clientTab").classList.toggle("active", view === "client");
+    document.getElementById("barberTab").classList.toggle("active", view === "barber");
+  }
+
+  function login() {
+    const pin = document.getElementById("pinInput").value;
+
+    if (pin === "1234") {
+      loggedIn = true;
+      document.getElementById("loginPanel").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+      render();
+    } else {
+      alert("PIN incorrecto.");
+    }
+  }
+
+  function logout() {
+    loggedIn = false;
+    document.getElementById("loginPanel").classList.remove("hidden");
+    document.getElementById("adminPanel").classList.add("hidden");
+    document.getElementById("pinInput").value = "";
+  }
+
+  function callNext() {
+    if (data.current) {
+      alert("Primero finaliza o marca como ausente el turno actual.");
+      return;
+    }
+
+    const next = data.tickets.find(t => t.status === "Pendiente");
+
+    if (!next) {
+      alert("No hay turnos pendientes.");
+      return;
+    }
+
+    next.status = "En atención";
+    data.current = next.id;
+
+    saveData();
+    render();
+  }
+
+  function finishCurrent() {
+    if (!data.current) {
+      alert("No hay ningún turno en atención.");
+      return;
+    }
+
+    const ticket = data.tickets.find(t => t.id === data.current);
+
+    if (ticket) {
+      ticket.status = "Finalizado";
+      data.served++;
+    }
+
+    data.current = null;
+    saveData();
+    render();
+  }
+
+  function skipCurrent() {
+    if (!data.current) {
+      alert("No hay ningún turno en atención.");
+      return;
+    }
+
+    const ticket = data.tickets.find(t => t.id === data.current);
+
+    if (ticket) {
+      ticket.status = "Ausente";
+    }
+
+    data.current = null;
+    saveData();
+    render();
+  }
+
+  function resetDay() {
+    if (confirm("¿Deseas reiniciar todos los turnos de la jornada?")) {
+      resetData();
+    }
+  }
+
+  function render() {
+    const current = data.tickets.find(t => t.id === data.current);
+    const waiting = data.tickets.filter(t => t.status === "Pendiente");
+    const myTicket = getMyTicket();
+
+    document.getElementById("waitingCount").textContent = waiting.length;
+    document.getElementById("publicCurrent").textContent = current ? current.number : "Ninguno";
+
+    document.getElementById("adminCurrent").textContent = current ? current.number : "Ninguno";
+    document.getElementById("adminWaiting").textContent = waiting.length;
+    document.getElementById("adminServed").textContent = data.served;
+
+    document.getElementById("currentTicket").textContent = current ? current.number : "Ninguno";
+
+    if (myTicket) {
+      document.getElementById("ticketArea").classList.remove("hidden");
+      document.getElementById("ticketNumber").textContent = myTicket.number;
+      document.getElementById("ticketStatus").textContent = myTicket.status;
+
+      let ahead = 0;
+
+      if (myTicket.status === "Pendiente") {
+        ahead = waiting.findIndex(t => t.id === myTicket.id);
+      }
+
+      document.getElementById("peopleAhead").textContent =
+        myTicket.status === "Pendiente" ? ahead : "—";
+    }
+
+    const publicQueue = waiting.slice(0, 5);
+    document.getElementById("publicQueue").innerHTML =
+      publicQueue.length
+        ? publicQueue.map(t => `<div class="queue-item"><span>${t.number}</span><span class="gold">Pendiente</span></div>`).join("")
+        : '<p class="muted">No hay personas esperando.</p>';
+
+    document.getElementById("adminQueue").innerHTML =
+      waiting.length
+        ? waiting.map(t => `<div class="queue-item"><span>${t.number}</span><span class="gold">Pendiente</span></div>`).join("")
+        : '<p class="muted">No hay turnos pendientes.</p>';
+  }
+
+  loadData();
+  render();
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && data.date !== getPanamaDate()) {
+      resetData();
+    }
+  });
+</script>
+
+</body>
+</html>
